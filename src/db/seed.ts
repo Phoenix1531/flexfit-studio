@@ -28,7 +28,7 @@ function dateOnly(n: number): string {
   return daysFromNow(n).slice(0, 10);
 }
 
-async function seed() {
+export async function seed() {
   console.log("Seeding FlexFit Studio...");
 
   await db.delete(reschedules);
@@ -366,5 +366,3 @@ async function seed() {
   console.log(`  notifications: ${sampleNotifications.length}`);
   console.log("Done.");
 }
-
-seed();
