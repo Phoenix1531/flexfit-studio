@@ -16,6 +16,7 @@ export default function SchedulePage() {
     onSuccess: async () => {
       await utils.classes.list.invalidate();
       await utils.bookings.mine.invalidate();
+      await utils.members.profile.invalidate();
     },
   });
 

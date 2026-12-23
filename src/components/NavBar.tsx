@@ -12,6 +12,13 @@ export function NavBar() {
     enabled: !!user,
     refetchInterval: 30000,
   });
+  const { data: profile } = trpc.members.profile.useQuery(undefined, {
+    enabled: !!user,
+    retry: false,
+  });
+  const ms = profile?.membership;
+  const showCredits =
+    ms && ms.status === "active" && ms.endDate >= new Date().toISOString().slice(0, 10);
 
   const logout = trpc.auth.logout.useMutation({
     onSuccess: async () => {
@@ -81,6 +88,11 @@ export function NavBar() {
           )}
           {user ? (
             <>
+              {showCredits && (
+                <span className="text-sm" data-testid="nav-credits">
+                  {ms.creditsRemaining >= 999 ? "Unlimited" : `${ms.creditsRemaining} credit${ms.creditsRemaining === 1 ? "" : "s"}`}
+                </span>
+              )}
               <span className="text-sm muted">{user.name}</span>
               <button
                 className="btn"
