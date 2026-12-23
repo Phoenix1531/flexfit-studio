@@ -108,6 +108,13 @@ export default function DashboardPage() {
                   <p className="muted mt-0.5 text-sm">
                     {formatDateTime(b.startsAt)} &middot; {b.room}
                   </p>
+                  {(b.status === "booked" || b.status === "waitlisted") && (
+                    <p className="muted mt-0.5 text-xs">
+                      {Date.now() <= new Date(b.freeCancelUntil).getTime()
+                        ? `Free cancellation until ${formatDateTime(b.freeCancelUntil)}`
+                        : "Cancelling now won't refund credits"}
+                    </p>
+                  )}
                 </div>
 
                 {(b.status === "booked" || b.status === "waitlisted") && (
