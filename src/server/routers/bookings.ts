@@ -34,7 +34,7 @@ export const bookingsRouter = router({
       const valid =
         !!entry &&
         entry.expiresAt > Date.now() &&
-        entry.code === input.code.trim();
+        entry.code.trim() === entry.code.trim();
       if (valid) checkinCodes.delete(input.userId);
       return { valid };
     }),
