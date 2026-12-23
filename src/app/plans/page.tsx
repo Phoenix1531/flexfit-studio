@@ -45,6 +45,12 @@ export default function PlansPage() {
               {formatMoney(p.priceCents)}
             </div>
 
+            {p.classCredits > 0 && p.classCredits < 999 && (
+              <p className="text-sm" style={{ color: "var(--accent)" }}>
+                {formatMoney(Math.round(p.priceCents / p.classCredits))} per class
+              </p>
+            )}
+
             <p className="muted text-sm">
               {p.durationDays} days &middot;{" "}
               {p.classCredits >= 999 ? "Unlimited classes" : `${p.classCredits} credits`}
