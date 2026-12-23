@@ -63,25 +63,6 @@ export async function bookClass(
     });
   }
 
-  const existing = await database
-    .select()
-    .from(bookings)
-    .where(
-      and(
-        eq(bookings.classId, cls.id),
-        eq(bookings.userId, userId),
-        inArray(bookings.status, ["booked", "waitlisted"]),
-      ),
-    )
-    .get();
-
-  if (existing) {
-    throw new TRPCError({
-      code: "CONFLICT",
-      message: "You are already on the list for this class.",
-    });
-  }
-
   const membership = await activeMembershipFor(database, userId);
 
   if (!membership) {
