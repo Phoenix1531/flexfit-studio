@@ -34,9 +34,16 @@ export const bookingsRouter = router({
 
       const now = new Date();
 
-      return rows.filter((r) =>
-        input.includePast ? true : new Date(r.startsAt) >= now,
-      );
+      return rows
+        .filter((r) =>
+          input.includePast ? true : new Date(r.startsAt) >= now,
+        )
+        .map((r) => ({
+          ...r,
+          freeCancelUntil: new Date(
+            new Date(r.startsAt).getTime() - FREE_CANCELLATION_HOURS * 36e5,
+          ).toISOString(),
+        }));
     }),
 
   book: protectedProcedure
