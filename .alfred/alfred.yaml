@@ -1,0 +1,44 @@
+# Alfred QA for FlexFit Studio: Alfred tests every Jira ticket in "Ready for QA" against its PR, nightly.
+# Secrets live in .alfred/.env (gitignored), never here:
+#   JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN · GITHUB_TOKEN · SONAR_TOKEN · ALFRED_RESET_TOKEN · ALFRED_API_KEY
+app:
+  name: FlexFit Studio
+  baseBranch: main
+  testData: Seed data includes classes "Sunrise Yoga" and "Spin Room", trainer "Arjun Mehta", room "Studio B"; the member account starts with 10 credits.
+
+envs:
+  mode: shared                # one QA env (Railway) runs every ticket's change at once
+  provider: static
+  base: https://flexfit-staging.up.railway.app   # staging = main
+  head: https://flexfit-qa.up.railway.app        # QA = main + the PRs under test
+  version: { path: /api/version, field: sha }    # which commit each env runs
+  reset: { post: /api/test/reset, tokenEnv: ALFRED_RESET_TOKEN }   # only exists on staging and QA
+  # Local alternative (provider: local): a preview per PR branch on this machine.
+  local:
+    install: pnpm install --frozen-lockfile --prefer-offline
+    prepare: pnpm db:push --force
+    start: pnpm exec next dev --port $PORT
+    ready: /login
+    warm: [/dashboard, /schedule, /api/trpc/auth.me]
+
+auth:
+  loginPath: /login
+  email: 'input[type="email"]'
+  password: 'input[type="password"]'
+  submit: Sign in
+  success: /dashboard
+accounts:                     # FlexFit's public seed accounts (src/db/seed.ts), test-only
+  member: { email: rahul.k@example.com, password: member123 }   # Drop-in Pack, 10 credits
+  admin: { email: admin@flexfit.test, password: admin123 }
+
+tracker:
+  type: jira
+  project: KAN
+  states: { ready: Ready for QA, passed: Done, failed: In Progress }
+codeHost: { type: github, repo: Phoenix1531/flexfit-studio }
+quality: { type: sonar, project: Phoenix1531_flexfit-studio, blocking: true }
+notify:
+  - { type: tracker }         # one report issue per night in Jira
+
+schedule: { at: "23:00", hours: 6, skipMissed: true }
+tirion: { enabled: true }
