@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { formatDateTime } from "@/lib/format";
 
@@ -42,6 +42,19 @@ export default function KioskPage() {
       }
     },
   });
+
+  const [codeInput, setCodeInput] = useState("");
+  const issueCode = trpc.bookings.checkinCode.useMutation();
+  const verifyCode = trpc.bookings.verifyCheckinCode.useMutation();
+  const { mutate: issue, reset: resetIssue } = issueCode;
+  const { reset: resetVerify } = verifyCode;
+
+  useEffect(() => {
+    setCodeInput("");
+    resetVerify();
+    if (selectedMember) issue({ userId: selectedMember.id });
+    else resetIssue();
+  }, [selectedMember, issue, resetIssue, resetVerify]);
 
   if (user?.role !== "admin" && user?.role !== "trainer") {
     return <p className="muted">Access denied. Staff only.</p>;
@@ -123,6 +136,52 @@ export default function KioskPage() {
             >
               Change member
             </button>
+          </div>
+
+          <div className="panel space-y-3 p-4">
+            <div>
+              <div className="muted text-xs uppercase tracking-wide">Check-in code</div>
+              <div className="mt-1 font-mono text-3xl font-semibold tracking-widest" data-testid="checkin-code">
+                {issueCode.data?.code ?? "------"}
+              </div>
+              <p className="muted mt-1 text-xs">Type this code at the front desk to confirm it is you.</p>
+            </div>
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                verifyCode.mutate({ userId: selectedMember.id, code: codeInput });
+              }}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter 6-digit code"
+                aria-label="Check-in code"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ""))}
+                className="flex-1 rounded border px-3 py-2 text-sm"
+                style={{
+                  borderColor: "var(--border)",
+                  background: "var(--bg-secondary)",
+                  color: "var(--fg)",
+                }}
+              />
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={codeInput.length !== 6 || verifyCode.isPending}
+              >
+                Verify code
+              </button>
+            </form>
+            {verifyCode.data?.valid === true && (
+              <p className="text-sm" style={{ color: "#4ade80" }}>Code accepted</p>
+            )}
+            {verifyCode.data?.valid === false && (
+              <p className="text-sm" style={{ color: "#ef4444" }}>Invalid or expired code</p>
+            )}
           </div>
 
           {memberDetails.data?.memberships && memberDetails.data.memberships.length > 0 && (
