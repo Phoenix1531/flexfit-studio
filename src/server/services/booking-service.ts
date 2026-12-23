@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { bookings, classes, memberships } from "@/db/schema";
 import type { db } from "@/db";
+import { creditCostFor } from "@/lib/pricing";
 
 export const UNLIMITED_CREDITS = 999;
 
@@ -94,7 +95,9 @@ export async function bookClass(
   const unlimited =
     membership.creditsRemaining >= UNLIMITED_CREDITS;
 
-  if (!unlimited && membership.creditsRemaining < cls.creditCost) {
+  const cost = creditCostFor(cls);
+
+  if (!unlimited && membership.creditsRemaining < cost) {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Not enough class credits remaining.",
@@ -120,7 +123,7 @@ export async function bookClass(
       userId,
       membershipId: membership.id,
       status: isFull ? "waitlisted" : "booked",
-      creditsUsed: isFull ? 0 : cls.creditCost,
+      creditsUsed: isFull ? 0 : cost,
     })
     .returning()
     .get();
@@ -130,7 +133,7 @@ export async function bookClass(
       .update(memberships)
       .set({
         creditsRemaining:
-          membership.creditsRemaining - cls.creditCost,
+          membership.creditsRemaining - cost,
       })
       .where(eq(memberships.id, membership.id));
   }

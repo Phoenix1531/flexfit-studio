@@ -2,6 +2,7 @@
 
 import { trpc } from "@/lib/trpc";
 import { formatDateTime } from "@/lib/format";
+import { isPeak } from "@/lib/pricing";
 
 export default function SchedulePage() {
   const utils = trpc.useUtils();
@@ -46,6 +47,11 @@ export default function SchedulePage() {
                 {c.full && (
                   <span className="rounded px-1.5 py-0.5 text-xs" style={{ background: "#3a2a1a", color: "#fbbf24" }}>
                     Full
+                  </span>
+                )}
+                {isPeak(c.startsAt) && (
+                  <span className="rounded px-1.5 py-0.5 text-xs" style={{ background: "#2a1a3a", color: "#c084fc" }}>
+                    Peak
                   </span>
                 )}
               </div>
