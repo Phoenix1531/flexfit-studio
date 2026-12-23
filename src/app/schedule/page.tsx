@@ -9,6 +9,7 @@ export default function SchedulePage() {
   const { data: user } = trpc.auth.me.useQuery();
   // Fixed once per visit: a new timestamp on every render changed the query key and refetched forever.
   const [from] = useState(() => new Date().toISOString());
+  const [query, setQuery] = useState("");
   const { data: classes, isLoading } = trpc.classes.list.useQuery({ from });
 
   const book = trpc.bookings.book.useMutation({
@@ -20,14 +21,28 @@ export default function SchedulePage() {
 
   if (isLoading) return <p className="muted">Loading schedule...</p>;
 
+  const q = query.trim().toLowerCase();
+  const shown = (classes ?? []).filter((c) =>
+    [c.name, c.trainerName ?? "", c.room].some((v) => v.toLowerCase().includes(q)),
+  );
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Class schedule</h1>
         <p className="muted mt-1 text-sm">
-          {classes?.length ?? 0} upcoming classes
+          {q ? `${shown.length} of ${classes?.length ?? 0}` : classes?.length ?? 0} upcoming classes
         </p>
       </div>
+
+      <input
+        className="input w-full"
+        type="search"
+        aria-label="Search classes"
+        placeholder="Search by class, trainer or room"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
 
       {book.error && (
         <p className="panel p-3 text-sm" style={{ color: "#f87171" }}>
@@ -36,7 +51,8 @@ export default function SchedulePage() {
       )}
 
       <div className="space-y-2">
-        {classes?.map((c) => (
+        {q && shown.length === 0 && <p className="muted text-sm">No classes match "{query}".</p>}
+        {shown.map((c) => (
           <div
             key={c.id}
             className="panel flex items-center gap-4 p-4"
