@@ -98,24 +98,6 @@ export const bookingsRouter = router({
         })
         .where(eq(bookings.id, row.booking.id));
 
-      if (refundable && row.booking.membershipId) {
-        const ms = await ctx.db
-          .select()
-          .from(memberships)
-          .where(eq(memberships.id, row.booking.membershipId))
-          .get();
-
-        if (ms && ms.creditsRemaining < UNLIMITED_CREDITS) {
-          await ctx.db
-            .update(memberships)
-            .set({
-              creditsRemaining:
-                ms.creditsRemaining + row.booking.creditsUsed,
-            })
-            .where(eq(memberships.id, ms.id));
-        }
-      }
-
       // Freeing a confirmed spot promotes the member
       // who has waited longest.
       if (row.booking.status === "booked") {
