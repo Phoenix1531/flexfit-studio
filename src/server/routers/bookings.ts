@@ -10,7 +10,35 @@ import {
   UNLIMITED_CREDITS,
 } from "../services/booking-service";
 
+// shortcut: codes live in memory and reset on restart; move to a table if the app runs on more than one instance.
+const checkinCodes = new Map<number, { code: string; expiresAt: number }>();
+
+const CHECKIN_CODE_TTL_MS = 10 * 60 * 1000;
+
 export const bookingsRouter = router({
+  checkinCode: staffProcedure
+    .input(z.object({ userId: z.number() }))
+    .mutation(({ input }) => {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      checkinCodes.set(input.userId, {
+        code,
+        expiresAt: Date.now() + CHECKIN_CODE_TTL_MS,
+      });
+      return { code };
+    }),
+
+  verifyCheckinCode: staffProcedure
+    .input(z.object({ userId: z.number(), code: z.string() }))
+    .mutation(({ input }) => {
+      const entry = checkinCodes.get(input.userId);
+      const valid =
+        !!entry &&
+        entry.expiresAt > Date.now() &&
+        entry.code === input.code.trim();
+      if (valid) checkinCodes.delete(input.userId);
+      return { valid };
+    }),
+
   mine: protectedProcedure
     .input(z.object({ includePast: z.boolean().default(false) }).default({}))
     .query(async ({ ctx, input }) => {
