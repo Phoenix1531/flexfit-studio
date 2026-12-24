@@ -1,0 +1,29 @@
+id: REG-CANCEL-STATUS-CANCELLED
+title: A booked class is listed on the member dashboard as booked and shows as
+  cancelled after the member cancels it
+collection: regression
+feature: booking-cancellation
+rules:
+  - free-cancellation-refund
+steps:
+  - action: login
+    as: member
+  - action: goto
+    path: /schedule
+  - action: bookClass
+    save: b1
+  - action: goto
+    path: /dashboard
+  - action: expectBookingStatus
+    booking: b1
+    status: booked
+  - action: cancelBooking
+    booking: b1
+  - action: expectBookingStatus
+    booking: b1
+    status: cancelled
+  - action: goto
+    path: /dashboard
+  - action: expectBookingStatus
+    booking: b1
+    status: cancelled

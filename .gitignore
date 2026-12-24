@@ -10,3 +10,8 @@ build
 *.tsbuildinfo
 next-env.d.ts
 coverage
+
+# Alfred QA: local state and secrets (config, product map and scenarios are committed)
+.alfred/runs/
+.alfred/.omega/
+.alfred/.env
